@@ -13,6 +13,7 @@ data class VoiceStatus(
     val onlineConfigured: Boolean,
     val networkOnline: Boolean,
     val burmeseTts: Boolean?,
+    val offlineTtsReady: Boolean = false,
 ) {
     val onlineReady: Boolean get() = onlineConfigured && networkOnline
 }
@@ -25,5 +26,6 @@ data class VoiceUiState(
     val status: VoiceStatus = VoiceStatus(false, false, false, null),
     val settings: AssistantSettingsSnapshot? = null,
     val download: ModelProgress? = null,
+    val ttsDownload: ModelProgress? = null,
     val busy: Boolean = false,
 )

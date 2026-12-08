@@ -2,7 +2,8 @@
 
 DiPlay can run a Burmese voice assistant in the car. The driver taps the microphone on Home, the
 DiPlay notification, or the card in **Settings → Vehicle**, speaks Burmese, and the command is
-carried out. Replies are spoken in Burmese when the head unit has a Burmese TTS voice.
+carried out. Replies use the device's Burmese TTS voice, the optional downloaded Burmese voice, or
+cloud TTS when it is enabled and available.
 
 ## Offline and online
 
@@ -18,7 +19,8 @@ keeps the recording on the head unit. Online is used in `AUTO` only when the mod
 The online service is also used for two optional extras:
 
 - `/chat/completions` answers open questions that the local command grammar does not understand.
-- `/audio/speech` speaks the reply when the head unit has no Burmese TTS voice.
+- `/audio/speech` is the last speech fallback when neither the device nor the downloaded model can
+  speak the reply and cloud TTS is enabled.
 
 ## Offline model
 
@@ -31,6 +33,23 @@ The online service is also used for two optional extras:
 
 The vocabulary has 2,566 Burmese syllable entries and no spaces, which matches Burmese orthography:
 the decoded syllables are joined directly.
+
+## Offline Burmese speech output
+
+When available, DiPlay speaks replies using the Android Burmese voice first, then the downloaded
+MMS Burmese VITS ONNX model, and finally cloud TTS if it is enabled and configured. The speech model
+is optional and is downloaded once from the pinned ONNX export; it is not bundled in the APK.
+
+- Upstream model: [Meta `facebook/mms-tts-mya`](https://huggingface.co/facebook/mms-tts-mya)
+- Android export: [Will Wade's Sherpa-ONNX MMS export](https://huggingface.co/willwade/mms-tts-multilingual-models-onnx/tree/4f49fc254f11ddb0e35fbf25b6e48b04463a6779/mya)
+- Inference: ONNX Runtime Android, Burmese character tokens, 16 kHz mono audio
+- Download: 114,031,620 bytes; SHA-256 `2dd0874209259565df110160dbad655bbb09855d8210882b640f0fc82bd4a42a`
+- License: [CC-BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). This voice model is for
+  noncommercial use under its license terms.
+
+In Voice settings, download the **Offline Burmese TTS** model while online. After installation,
+speech can be synthesized without network access. Delete the model in the same settings panel to
+free about 109 MiB of storage.
 
 ## Commands understood without a network
 

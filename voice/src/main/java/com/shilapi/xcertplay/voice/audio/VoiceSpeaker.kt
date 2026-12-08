@@ -10,24 +10,29 @@ import android.speech.tts.UtteranceProgressListener
 import com.shilapi.xcertplay.voice.OnlineConfig
 import com.shilapi.xcertplay.voice.asr.OnlineException
 import com.shilapi.xcertplay.voice.asr.OnlineTts
+import com.shilapi.xcertplay.voice.tts.OfflineBurmeseTts
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
 
 /**
- * Speaks replies with the head unit's own Burmese voice when it has one. Many Chinese head units
- * ship only Chinese/English TTS, so an optional cloud voice stands in; the screen always shows the
- * reply as text either way.
+ * Speaks through the device's Burmese voice, the optional downloaded model, or configured cloud
+ * TTS in that order. The screen always shows the reply as text either way.
  */
-class VoiceSpeaker(private val context: Context) {
+class VoiceSpeaker(
+    private val context: Context,
+    private val offlineTts: OfflineBurmeseTts? = null,
+) {
     private val main = Handler(Looper.getMainLooper())
     private val initLatch = CountDownLatch(1)
     private var tts: TextToSpeech? = null
     private var mediaPlayer: MediaPlayer? = null
     private var doneTimeout: Runnable? = null
+    private val generation = AtomicLong(0)
 
     @Volatile private var prepared = false
     @Volatile private var burmeseVoice: Boolean? = null
@@ -62,8 +67,10 @@ class VoiceSpeaker(private val context: Context) {
      */
     fun speak(text: String, online: OnlineConfig?, allowOnline: Boolean, onDone: () -> Unit) {
         prepare()
+        val currentGeneration = generation.incrementAndGet()
         val finished = AtomicBoolean(false)
         fun finish() {
+            if (currentGeneration != generation.get()) return
             if (!finished.compareAndSet(false, true)) return
             main.removeCallbacksAndMessages(null)
             onDone()
@@ -78,6 +85,7 @@ class VoiceSpeaker(private val context: Context) {
             val localVoice = burmeseVoice == true
             if (localVoice && engine != null) {
                 main.post {
+                    if (currentGeneration != generation.get()) return@post
                     val id = "diplay-voice-${System.nanoTime()}"
                     engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(utteranceId: String?) = Unit
@@ -91,10 +99,25 @@ class VoiceSpeaker(private val context: Context) {
                 }
                 return@Thread
             }
+            if (offlineTts?.isReady == true) {
+                try {
+                    val pcm = offlineTts.synthesize(text)
+                    main.post {
+                        if (currentGeneration == generation.get()) {
+                            playPcm(pcm, ::finish)
+                        }
+                    }
+                    return@Thread
+                } catch (_: Exception) {
+                    // If this model cannot synthesize the specific text, try the configured cloud voice.
+                }
+            }
             if (allowOnline && online != null && online.configured) {
                 try {
                     val audio = OnlineTts(online).synthesize(text)
-                    main.post { playCloud(audio, ::finish) }
+                    main.post {
+                        if (currentGeneration == generation.get()) playAudio(audio, "mp3", ::finish)
+                    }
                     return@Thread
                 } catch (_: OnlineException) {
                     // Fall through to text only.
@@ -106,10 +129,14 @@ class VoiceSpeaker(private val context: Context) {
         }, "diplay-voice-speak").apply { isDaemon = true }.start()
     }
 
-    private fun playCloud(audio: ByteArray, onDone: () -> Unit) {
+    private fun playPcm(samples: ShortArray, onDone: () -> Unit) {
+        playAudio(PcmWav.encode(samples, OfflineBurmeseTts.SAMPLE_RATE), "wav", onDone)
+    }
+
+    private fun playAudio(audio: ByteArray, extension: String, onDone: () -> Unit) {
         stopCloud()
         runCatching {
-            val file = File(context.cacheDir, "voice_reply.mp3").apply { writeBytes(audio) }
+            val file = File(context.cacheDir, "voice_reply.$extension").apply { writeBytes(audio) }
             mediaPlayer = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
@@ -134,6 +161,7 @@ class VoiceSpeaker(private val context: Context) {
     }
 
     fun stop() {
+        generation.incrementAndGet()
         doneTimeout?.let { main.removeCallbacks(it) }
         doneTimeout = null
         runCatching { tts?.stop() }

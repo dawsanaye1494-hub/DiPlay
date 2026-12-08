@@ -13,6 +13,8 @@ import com.shilapi.xcertplay.voice.asr.OnlineBurmeseAsr
 import com.shilapi.xcertplay.voice.asr.OnlineChat
 import com.shilapi.xcertplay.voice.audio.VoiceRecorder
 import com.shilapi.xcertplay.voice.audio.VoiceSpeaker
+import com.shilapi.xcertplay.voice.tts.MmsTtsModelInstaller
+import com.shilapi.xcertplay.voice.tts.OfflineBurmeseTts
 import com.shilapi.xcertplay.voice.nlu.AssistantCommand
 import com.shilapi.xcertplay.voice.nlu.CommandParser
 import com.shilapi.xcertplay.voice.nlu.MyanmarText
@@ -39,9 +41,11 @@ class VoiceAssistantEngine(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val settings = AssistantSettings(appContext)
     private val installer = ModelInstaller(appContext)
+    private val ttsInstaller = MmsTtsModelInstaller(appContext)
     private val offline = OfflineBurmeseAsr(installer.dir)
+    private val offlineTts = OfflineBurmeseTts(ttsInstaller.directory)
     private val recorder = VoiceRecorder(appContext)
-    private val speaker = VoiceSpeaker(appContext)
+    private val speaker = VoiceSpeaker(appContext, offlineTts)
     private val _state = MutableStateFlow(VoiceUiState())
     val state: StateFlow<VoiceUiState> = _state.asStateFlow()
 
@@ -62,6 +66,7 @@ class VoiceAssistantEngine(
                     onlineConfigured = settings.online.configured,
                     networkOnline = networkOnline(),
                     burmeseTts = speaker.burmeseAvailable(),
+                    offlineTtsReady = ttsInstaller.isInstalled(),
                 ),
                 settings = settings.snapshot(),
             )
@@ -164,6 +169,43 @@ class VoiceAssistantEngine(
         installer.cancel()
     }
 
+    fun downloadTtsModel() {
+        if (_state.value.busy) return
+        _state.update {
+            it.copy(busy = true, error = null, ttsDownload = com.shilapi.xcertplay.voice.asr.ModelProgress(0, MmsTtsModelInstaller.MODEL_SIZE_BYTES))
+        }
+        scope.launch {
+            offlineTts.close()
+            val result = withContext(Dispatchers.IO) {
+                ttsInstaller.download { progress -> _state.update { it.copy(ttsDownload = progress) } }
+            }
+            result.exceptionOrNull()?.let { error ->
+                val cancelled = error.message == "Cancelled"
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        ttsDownload = null,
+                        error = if (cancelled) "ဒေါင်းလုဒ် ရပ်လိုက်ပါပြီ။" else "အော့ဖ်လိုင်း TTS မော်ဒယ် ဒေါင်းလုဒ် မအောင်မြင်ပါ။ ${error.message.orEmpty()}",
+                    )
+                }
+            } ?: run {
+                _state.update { it.copy(busy = false, ttsDownload = null, error = null) }
+            }
+            refresh()
+        }
+    }
+
+    fun cancelTtsModelDownload() {
+        ttsInstaller.cancel()
+    }
+
+    fun deleteTtsModel() {
+        if (_state.value.phase == VoicePhase.LISTENING || _state.value.busy) return
+        offlineTts.close()
+        ttsInstaller.delete()
+        refresh()
+    }
+
     fun deleteModel() {
         if (_state.value.phase == VoicePhase.LISTENING) return
         offline.close()
@@ -214,6 +256,7 @@ class VoiceAssistantEngine(
         recorder.cancel()
         speaker.shutdown()
         offline.close()
+        offlineTts.close()
         scope.cancel()
     }
 

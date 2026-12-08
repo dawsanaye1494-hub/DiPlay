@@ -75,6 +75,7 @@ import com.shilapi.xcertplay.voice.VoiceMessage
 import com.shilapi.xcertplay.voice.VoicePhase
 import com.shilapi.xcertplay.voice.VoiceRole
 import com.shilapi.xcertplay.voice.VoiceUiState
+import com.shilapi.xcertplay.voice.tts.OfflineBurmeseTts
 
 /**
  * The Myanmar voice screen. Copy is bilingual by design: the driver reads Burmese, while the
@@ -635,7 +636,7 @@ private fun SettingsOverlay(
                 ) { draft = draft.copy(onlineChat = it) }
                 SettingSwitch(
                     title = "မြန်မာ TTS မရှိလျှင် အွန်လိုင်း အသံ သုံး",
-                    subtitle = "Cloud voice when the head unit has no Burmese TTS",
+                    subtitle = "Cloud fallback if no device or downloaded Burmese voice is ready",
                     checked = draft.onlineTts,
                 ) { draft = draft.copy(onlineTts = it) }
 
@@ -689,6 +690,62 @@ private fun SettingsOverlay(
                 Divider()
                 Spacer(Modifier.height(16.dp))
 
+                SectionLabel("အော့ဖ်လိုင်း မြန်မာ အသံ", "Offline Burmese TTS")
+                Text(
+                    if (state.status.offlineTtsReady) "အသင့်ရှိပါသည် (၁၁၄ MB)" else "မရှိသေးပါ (၁၁၄ MB ဒေါင်းလုဒ် လိုသည်)",
+                    color = if (state.status.offlineTtsReady) VoiceColors.accent else VoiceColors.warning,
+                    fontSize = 14.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+                state.ttsDownload?.let { progress ->
+                    LinearProgressIndicator(
+                        progress = { progress.percent / 100f },
+                        modifier = Modifier.fillMaxWidth().height(6.dp),
+                        color = VoiceColors.accent,
+                        trackColor = VoiceColors.border,
+                    )
+                    Text(
+                        if (progress.percent > 0) "${progress.percent}%" else "ချိတ်ဆက်နေသည်…",
+                        color = VoiceColors.muted,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (state.ttsDownload == null) {
+                        VoiceButton(
+                            if (state.status.offlineTtsReady) "ပြန်ဒေါင်းလုဒ်" else "ဒေါင်းလုဒ်လုပ်မည်",
+                            primary = !state.status.offlineTtsReady,
+                        ) { engine.downloadTtsModel() }
+                    } else {
+                        VoiceButton("ဒေါင်းလုဒ် ရပ်မည်", primary = false) { engine.cancelTtsModelDownload() }
+                    }
+                    if (state.status.offlineTtsReady && state.ttsDownload == null) {
+                        VoiceButton("ဖျက်မည်", primary = false) { engine.deleteTtsModel() }
+                    }
+                }
+                Text(
+                    "တစ်ကြိမ်ဒေါင်းလုဒ်ပြီးလျှင် အင်တာနက်မလိုဘဲ မြန်မာလို အသံထွက်နိုင်သည်။",
+                    color = VoiceColors.muted,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+                Text(
+                    "Meta MMS Burmese voice · ONNX export by Will Wade · CC-BY-NC 4.0 (noncommercial use)",
+                    color = VoiceColors.muted.copy(alpha = 0.75f),
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                state.error?.let { message ->
+                    Text(message, color = VoiceColors.danger, fontSize = 12.sp)
+                }
+
+                Spacer(Modifier.height(16.dp))
+                Divider()
+                Spacer(Modifier.height(16.dp))
+
                 SectionLabel("အွန်လိုင်း ဝန်ဆောင်မှု", "Online service (OpenAI-compatible)")
                 Text(
                     "OpenAI, Groq သို့မဟုတ် သင့်ကိုယ်ပိုင် gateway ကို သုံးနိုင်သည်။ Key သည် ဤစက်၏ သီးသန့် storage တွင်သာ သိမ်းထားသည်။",
@@ -714,12 +771,14 @@ private fun SettingsOverlay(
 
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    when (state.status.burmeseTts) {
-                        true -> "ဤစက်တွင် မြန်မာ TTS အသံ ရှိပါသည်။"
-                        false -> "ဤစက်တွင် မြန်မာ TTS အသံ မရှိပါ။ အွန်လိုင်း အသံ လိုအပ်သည်။"
-                        null -> "TTS အသံ စစ်ဆေးနေသည်…"
+                    when {
+                        state.status.burmeseTts == true -> "ဤစက်တွင် မြန်မာ TTS အသံ ရှိပါသည်။"
+                        state.status.offlineTtsReady -> "ဒေါင်းလုဒ်လုပ်ထားသော အော့ဖ်လိုင်း မြန်မာအသံ အသင့်ရှိသည်။"
+                        state.status.onlineReady && draft.onlineTts -> "အွန်လိုင်း မြန်မာအသံ အသင့်ရှိသည်။"
+                        state.status.burmeseTts == false -> "မြန်မာ TTS အသံ မရှိပါ။ အော့ဖ်လိုင်းမော်ဒယ် ဒေါင်းလုဒ်လုပ်ပါ။"
+                        else -> "TTS အသံ စစ်ဆေးနေသည်…"
                     },
-                    color = if (state.status.burmeseTts == false) VoiceColors.warning else VoiceColors.muted,
+                    color = if (state.status.burmeseTts == false && !state.status.offlineTtsReady) VoiceColors.warning else VoiceColors.muted,
                     fontSize = 12.sp,
                 )
                 Spacer(Modifier.height(10.dp))
@@ -733,6 +792,12 @@ private fun SettingsOverlay(
                 Spacer(Modifier.height(14.dp))
                 Text(
                     "Offline ASR: freococo/myanmar_asr · Apache-2.0 · Model by freococo, ONNX export by thura2.",
+                    color = VoiceColors.muted.copy(alpha = 0.75f),
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
+                )
+                Text(
+                    OfflineBurmeseTts.MODEL_CREDIT,
                     color = VoiceColors.muted.copy(alpha = 0.75f),
                     fontSize = 10.sp,
                     lineHeight = 14.sp,

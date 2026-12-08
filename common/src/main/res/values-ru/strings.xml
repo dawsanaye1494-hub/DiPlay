@@ -1011,4 +1011,11 @@
     <string name="settings_wifi_direct_unavailable">Недоступно</string>
     <string name="settings_wifi_direct_unsupported_help">В разделе «Настройка подключения» выберите «Встроенная точка доступа автомобиля» или «Существующая Wi-Fi / Одна LAN» и повторите попытку.</string>
     <string name="wired_teardown_pending">Завершение работы USB ещё выполняется. Отключите iPhone, подождите и нажмите «%1$s».</string>
+    <string name="settings_voice_assistant">Голосовой помощник Myanmar</string>
+    <string name="settings_voice_assistant_description">Говорите по-бирмански, чтобы управлять музыкой, громкостью, приложениями и CarPlay. Работает офлайн после однократной загрузки модели размером 78 MB или онлайн с вашим сервисом распознавания речи.</string>
+    <string name="settings_voice_status_offline">Офлайн-модель готова</string>
+    <string name="settings_voice_status_online">Облачное распознавание настроено</string>
+    <string name="settings_voice_status_setup">Требуется настройка: загрузите офлайн-модель или добавьте облачный сервис</string>
+    <string name="settings_voice_open">Открыть голосовой помощник</string>
+    <string name="settings_voice_settings">Настройки голоса</string>
 </resources>

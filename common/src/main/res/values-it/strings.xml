@@ -1101,4 +1101,11 @@
     <string name="settings_wifi_direct_unavailable">Non disponibile</string>
     <string name="settings_wifi_direct_unsupported_help">In Configurazione connessione scegli Hotspot integrato dell’auto o Wi-Fi esistente / Stessa LAN, poi riprova.</string>
     <string name="wired_teardown_pending">La pulizia USB è ancora in corso. Scollega l’iPhone, attendi e tocca «%1$s».</string>
+    <string name="settings_voice_assistant">Assistente vocale Myanmar</string>
+    <string name="settings_voice_assistant_description">Parla in Burmese per controllare musica, volume, app e CarPlay. Funziona offline dopo aver scaricato una sola volta il modello da 78 MB oppure online con il tuo servizio di riconoscimento vocale.</string>
+    <string name="settings_voice_status_offline">Modello offline pronto</string>
+    <string name="settings_voice_status_online">Riconoscimento cloud configurato</string>
+    <string name="settings_voice_status_setup">Configurazione necessaria: scarica il modello offline o aggiungi un servizio cloud</string>
+    <string name="settings_voice_open">Apri l\'assistente vocale</string>
+    <string name="settings_voice_settings">Impostazioni vocali</string>
 </resources>

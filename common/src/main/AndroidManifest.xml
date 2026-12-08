@@ -77,6 +77,16 @@
             android:exported="false" android:foregroundServiceType="connectedDevice|microphone|location" />
 
         <activity
+            android:name="com.shilapi.xcertplay.voice.VoiceAssistantActivity"
+            android:label="@string/voice_activity_label"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:resizeableActivity="true"
+            android:configChanges="density|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:theme="@style/Theme.DiPlayVoice"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name="com.shilapi.xcertplay.CarPlayHostActivity"
             android:taskAffinity="${applicationId}.carplay"
             android:configChanges="density|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"

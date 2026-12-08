@@ -1107,4 +1107,11 @@
     <string name="settings_wifi_direct_unavailable">사용할 수 없음</string>
     <string name="settings_wifi_direct_unsupported_help">연결 설정에서 차량 내장 핫스팟 또는 기존 Wi-Fi / 동일 LAN을 선택한 뒤 다시 시도하세요.</string>
     <string name="wired_teardown_pending">USB 정리가 아직 진행 중입니다. iPhone을 분리하고 기다린 후 ‘%1$s’ 버튼을 누르세요.</string>
+    <string name="settings_voice_assistant">Myanmar 음성 비서</string>
+    <string name="settings_voice_assistant_description">Burmese로 말해 음악, 볼륨, 앱, CarPlay를 제어하세요. 78 MB 모델을 한 번 다운로드하면 오프라인에서도 사용할 수 있으며, 직접 음성 서비스를 연결해 온라인으로도 사용할 수 있습니다.</string>
+    <string name="settings_voice_status_offline">오프라인 모델 사용 준비 완료</string>
+    <string name="settings_voice_status_online">클라우드 음성 인식 설정 완료</string>
+    <string name="settings_voice_status_setup">설정 필요: 오프라인 모델을 다운로드하거나 클라우드 서비스를 추가하세요</string>
+    <string name="settings_voice_open">음성 비서 열기</string>
+    <string name="settings_voice_settings">음성 설정</string>
 </resources>

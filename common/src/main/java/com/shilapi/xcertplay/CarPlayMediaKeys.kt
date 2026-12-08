@@ -508,6 +508,9 @@ internal object CarPlayMediaKeys {
         return runCatching { active.requestSiri() }.getOrDefault(false)
     }
 
+    /** The track title the CarPlay session last reported, for a "what is playing" voice answer. */
+    internal fun currentTitle(): String? = synchronized(this) { nowPlaying.title?.takeIf { it.isNotBlank() } }
+
     private val callback = CarPlayMediaCallback(
         experimentalDiLink3Keys = { appContext?.let(BydOutputSettings::carPlayCallControls) == true },
         longPressSeek = { appContext?.let(AirPlayPersistence::loadWheelLongPressSeek) == true },

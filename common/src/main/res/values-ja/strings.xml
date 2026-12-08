@@ -1113,4 +1113,11 @@
     <string name="settings_wifi_direct_unavailable">利用不可</string>
     <string name="settings_wifi_direct_unsupported_help">「接続設定」で「車載ホットスポット」または「既存のWi-Fi／同一LAN」を選んでから再試行してください。</string>
     <string name="wired_teardown_pending">USBの終了処理が続いています。iPhoneを外して待ち、「%1$s」をタップしてください。</string>
+    <string name="settings_voice_assistant">ミャンマー語音声アシスタント</string>
+    <string name="settings_voice_assistant_description">ビルマ語で話しかけて、音楽や音量、アプリ、CarPlayを操作できます。78 MBのモデルを一度ダウンロードすればオフラインで使えます。オンラインでは、ご自身の音声サービスを利用できます。</string>
+    <string name="settings_voice_status_offline">オフラインモデルの準備完了</string>
+    <string name="settings_voice_status_online">クラウド音声認識を設定済み</string>
+    <string name="settings_voice_status_setup">設定が必要です：オフラインモデルをダウンロードするか、クラウドサービスを追加してください</string>
+    <string name="settings_voice_open">音声アシスタントを開く</string>
+    <string name="settings_voice_settings">音声設定</string>
 </resources>

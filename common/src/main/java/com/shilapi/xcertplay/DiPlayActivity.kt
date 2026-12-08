@@ -120,6 +120,7 @@ internal enum class SettingsCategory {
 
 /** A settings card. Every entry needs one category in [SettingsInformationArchitecture]; see AGENTS.md. */
 internal enum class SettingsSection {
+    VOICE_ASSISTANT,
     CARPLAY_CONTROLS,
     WHEEL_KEYS,
     CONNECTION_SETUP,
@@ -158,6 +159,7 @@ internal object SettingsInformationArchitecture {
         SettingsCategory.AUDIO to setOf(SettingsSection.AUDIO_ROUTING),
         SettingsCategory.NAVIGATION to setOf(SettingsSection.LOCATION, SettingsSection.BYD_NAVIGATION),
         SettingsCategory.VEHICLE to setOf(
+            SettingsSection.VOICE_ASSISTANT,
             SettingsSection.CARPLAY_CONTROLS,
             SettingsSection.WHEEL_KEYS,
             SettingsSection.CAR_BUTTON,
@@ -446,6 +448,10 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         page = savedInstanceState?.getString("page") ?: requestedPage(intent)
             ?: if (setupError == null && SetupGuide.shouldOpenOnLaunch(SetupGuide.seen(this),
                     DiPlayPreferences.phoneAddress(this) != null)) "setup" else "home"
+        if (intent.getBooleanExtra(com.shilapi.xcertplay.voice.VoiceAssistantActivity.EXTRA_OPEN_SETTINGS, false)) {
+            page = "settings"
+            settingsCategory = SettingsCategory.VEHICLE
+        }
         render()
         scheduleAutomaticVehicleValidation()
         handleWirelessRecovery()
@@ -1054,6 +1060,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         right.addView(homeButton(getString(R.string.connect_with_usb), false) { connect(false) }, matchButton(height = if (compact) 54 else 68))
         if (!compact) right.addView(label(getString(R.string.plug_your_iphone_into_a_usb_data_port_allow_carplay_when_y), 14, MUTED).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(10), dp(8), dp(24)) })
         else right.addView(space(16))
+        right.addView(homeButton(getString(R.string.voice_home_button), false) {
+            startActivity(Intent(this@DiPlayActivity, com.shilapi.xcertplay.voice.VoiceAssistantActivity::class.java))
+        }, matchButton(if (compact) CONTROL_GAP_DP else 16, if (compact) 54 else 68))
+        if (!compact) right.addView(label(getString(R.string.voice_home_description), 14, MUTED).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(10), dp(8), dp(18))
+        })
         right.addView(homeButton(getString(R.string.settings), false) { page = "settings"; render() }, matchButton(height = if (compact) 54 else 68))
         if (!compact) right.addView(label(getString(R.string.make_diplay_feel_right_for_your_car), 14, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(24)) })
         else right.addView(space(12))
@@ -1783,6 +1796,29 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     }
 
     private fun allSettingsSections(content: LinearLayout) {
+        filteredSection(content, SettingsSection.VOICE_ASSISTANT,
+            getString(R.string.settings_voice_assistant), R.drawable.ic_dp_voice) { card ->
+            card.addView(label(getString(R.string.settings_voice_assistant_description), 16, MUTED))
+            val offlineReady = com.shilapi.xcertplay.voice.asr.ModelInstaller(this).isInstalled()
+            val onlineReady = com.shilapi.xcertplay.voice.AssistantSettings(this).online.configured
+            val statusText = when {
+                offlineReady -> getString(R.string.settings_voice_status_offline)
+                onlineReady -> getString(R.string.settings_voice_status_online)
+                else -> getString(R.string.settings_voice_status_setup)
+            }
+            card.addView(label(statusText, 14, if (offlineReady || onlineReady) palette.success else WARNING).apply {
+                setPadding(0, dp(10), 0, dp(14))
+            })
+            card.addView(button(getString(R.string.settings_voice_open), true) {
+                startActivity(Intent(this@DiPlayActivity, com.shilapi.xcertplay.voice.VoiceAssistantActivity::class.java))
+            }, settingsButtonLayout())
+            card.addView(button(getString(R.string.settings_voice_settings), false) {
+                startActivity(
+                    Intent(this@DiPlayActivity, com.shilapi.xcertplay.voice.VoiceAssistantActivity::class.java)
+                        .putExtra(com.shilapi.xcertplay.voice.VoiceAssistantActivity.EXTRA_OPEN_SETTINGS, true),
+                )
+            }, settingsButtonLayout())
+        }
         filteredSection(content, SettingsSection.CARPLAY_CONTROLS,
             getString(R.string.carplay_controls), R.drawable.ic_dp_controls) { card ->
             val gestureFingers = listOf(0, 2, 3, 4)

@@ -1114,4 +1114,14 @@
     <string name="settings_wifi_direct_unavailable">Not available</string>
     <string name="settings_wifi_direct_unsupported_help">Choose Built-in car hotspot or Existing Wi-Fi / Same LAN in Connection setup, then retry.</string>
     <string name="wired_teardown_pending">USB cleanup is still running. Unplug the iPhone, wait, then tap %1$s.</string>
+
+    <string name="settings_voice_assistant">Myanmar voice assistant</string>
+    <string name="settings_voice_assistant_description">Speak Burmese to control music, volume, apps and CarPlay. Works offline after a one-time 78 MB model download, or online with your own speech service.</string>
+    <string name="settings_voice_status_offline">Offline model ready</string>
+    <string name="settings_voice_status_online">Cloud recognition configured</string>
+    <string name="settings_voice_status_setup">Setup needed: download the offline model or add a cloud service</string>
+    <string name="settings_voice_open">Open voice assistant</string>
+    <string name="settings_voice_settings">Voice settings</string>
+    <string name="voice_home_button">မြန်မာ အသံ</string>
+    <string name="voice_home_description">Speak Burmese to control CarPlay</string>
 </resources>

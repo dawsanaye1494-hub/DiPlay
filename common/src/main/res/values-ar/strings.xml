@@ -1060,4 +1060,11 @@
     <string name="settings_wifi_direct_unavailable">غير متاح</string>
     <string name="settings_wifi_direct_unsupported_help">اختر «نقطة اتصال السيارة المدمجة» أو «شبكة Wi-Fi موجودة / نفس الشبكة المحلية» في «إعداد الاتصال»، ثم أعد المحاولة.</string>
     <string name="wired_teardown_pending">لا يزال تنظيف USB جارياً. افصل iPhone وانتظر، ثم اضغط على «%1$s».</string>
+    <string name="settings_voice_assistant">مساعد صوتي للغة Myanmar</string>
+    <string name="settings_voice_assistant_description">تحدث بلغة Burmese للتحكم بالموسيقى ومستوى الصوت والتطبيقات وCarPlay. يعمل بلا إنترنت بعد تنزيل النموذج مرة واحدة (78 MB)، أو عبر الإنترنت باستخدام خدمة التعرّف على الكلام الخاصة بك.</string>
+    <string name="settings_voice_status_offline">النموذج غير المتصل جاهز</string>
+    <string name="settings_voice_status_online">تم إعداد التعرّف السحابي</string>
+    <string name="settings_voice_status_setup">يلزم الإعداد: نزّل النموذج غير المتصل أو أضف خدمة سحابية</string>
+    <string name="settings_voice_open">فتح المساعد الصوتي</string>
+    <string name="settings_voice_settings">إعدادات الصوت</string>
 </resources>

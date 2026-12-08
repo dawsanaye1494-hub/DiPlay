@@ -1099,4 +1099,11 @@
     <string name="settings_wifi_direct_unavailable">Kullanılamıyor</string>
     <string name="settings_wifi_direct_unsupported_help">Bağlantı kurulumunda Aracın dahili erişim noktası veya Mevcut Wi-Fi / Aynı Yerel Ağ seçeneğini seçin, ardından tekrar deneyin.</string>
     <string name="wired_teardown_pending">USB temizliği hâlâ sürüyor. iPhone bağlantısını kesin, bekleyin ve “%1$s” seçeneğine dokunun.</string>
+    <string name="settings_voice_assistant">Myanmar sesli asistanı</string>
+    <string name="settings_voice_assistant_description">Müziği, sesi, uygulamaları ve CarPlay\'i kontrol etmek için Burmese konuşun. Tek seferlik 78 MB model indirmesinden sonra çevrimdışı çalışır veya kendi konuşma hizmetinizle çevrimiçi kullanılabilir.</string>
+    <string name="settings_voice_status_offline">Çevrimdışı model hazır</string>
+    <string name="settings_voice_status_online">Bulut tanıma yapılandırıldı</string>
+    <string name="settings_voice_status_setup">Kurulum gerekli: çevrimdışı modeli indirin veya bulut hizmeti ekleyin</string>
+    <string name="settings_voice_open">Sesli asistanı aç</string>
+    <string name="settings_voice_settings">Ses ayarları</string>
 </resources>
